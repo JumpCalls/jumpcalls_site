@@ -1,0 +1,64 @@
+name: Rules
+
+# Code rules #1 and #2 (see CLAUDE.md / AGENTS.md), checked on every pull request.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests-kept:
+    name: "Rule 1: no tests deleted or weakened"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare tests with the base branch
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'test-removal-approved') }}
+        # Run the base branch's copy of the script, so a PR cannot weaken the check it is judged by.
+        # Note: on GitHub Free private repos this workflow is advisory. A PR can edit this file;
+        # only branch protection with required checks (a settings change for Andreas) makes it binding.
+        run: |
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then BASE_SHA=$(git rev-parse "origin/$GITHUB_BASE_REF"); fi
+          export BASE_SHA
+          if git cat-file -e "$BASE_SHA:.github/scripts/check-tests-kept.sh" 2>/dev/null; then
+            git show "$BASE_SHA:.github/scripts/check-tests-kept.sh" > "$RUNNER_TEMP/check-tests-kept.sh"
+          else
+            cp .github/scripts/check-tests-kept.sh "$RUNNER_TEMP/check-tests-kept.sh"
+          fi
+          bash "$RUNNER_TEMP/check-tests-kept.sh"
+
+  adversarial-review:
+    name: "Rule 2: adversarial review written in the PR"
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the Adversarial review section
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then BASE_SHA=$(git rev-parse "origin/$GITHUB_BASE_REF"); fi
+          if git cat-file -e "$BASE_SHA:.github/scripts/check-pr-review.py" 2>/dev/null; then
+            git show "$BASE_SHA:.github/scripts/check-pr-review.py" > "$RUNNER_TEMP/check-pr-review.py"
+          else
+            cp .github/scripts/check-pr-review.py "$RUNNER_TEMP/check-pr-review.py"
+          fi
+          python3 "$RUNNER_TEMP/check-pr-review.py"

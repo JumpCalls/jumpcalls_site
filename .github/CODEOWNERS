@@ -1,0 +1,6 @@
+# Changes to the rules and the checks need Andreas's review.
+# GitHub enforces this only once branch protection with "Require review from Code Owners" is on.
+/.github/   @dreaspap
+/CLAUDE.md  @dreaspap
+/AGENTS.md  @dreaspap
+/.gitleaks.toml @dreaspap

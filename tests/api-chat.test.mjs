@@ -68,13 +68,24 @@ test("api/chat rejects non-POST with 405 (Node res and Web Response)", async () 
   assert.equal(fetchCalls.length, 0);
 });
 
-test("api/chat returns 500 when no OpenAI key is set", async () => {
+test("api/chat returns 500 when no OpenAI key is set (Node res and Web Response)", async () => {
   delete process.env.OPENAI_API_KEY;
   const res = fakeRes();
   await handler({ method: "POST", body: { messages: [] } }, res);
   assert.equal(res.statusCode, 500);
   assert.deepEqual(res.body, { error: "OPENAI_API_KEY is not configured on server" });
+
+  const webRes = await handler({ method: "POST", json: async () => ({ messages: [] }) });
+  assert.equal(webRes.status, 500);
+  assert.deepEqual(await webRes.json(), { error: "OPENAI_API_KEY is not configured on server" });
   assert.equal(fetchCalls.length, 0);
+});
+
+test("api/chat prefers OPENAI_API_KEY over VITE_OPENAI_API_KEY", async () => {
+  process.env.VITE_OPENAI_API_KEY = "test-vite-key-not-real";
+  stubOpenAi({ json: { choices: [{ message: { content: "hi" } }] } });
+  await handler({ method: "POST", body: { messages: [] } }, fakeRes());
+  assert.equal(fetchCalls[0].init.headers.Authorization, `Bearer ${FAKE_KEY}`);
 });
 
 test("api/chat falls back to VITE_OPENAI_API_KEY", async () => {
@@ -107,8 +118,12 @@ test("api/chat sends only the last 8 user/assistant messages, each cut to 1000 c
   assert.equal(fetchCalls.length, 1);
   assert.equal(fetchCalls[0].url, "https://api.openai.com/v1/chat/completions");
   const sent = JSON.parse(fetchCalls[0].init.body);
+  assert.equal(fetchCalls[0].init.method, "POST");
+  assert.equal(fetchCalls[0].init.headers["Content-Type"], "application/json");
+  assert.equal(fetchCalls[0].init.headers.Authorization, `Bearer ${FAKE_KEY}`);
   assert.equal(sent.model, "gpt-4o-mini");
   assert.equal(sent.max_tokens, 300);
+  assert.equal(sent.temperature, 0.7);
   assert.equal(sent.messages[0].role, "system");
   assert.match(sent.messages[0].content, /You are Jumper/);
   const convo = sent.messages.slice(1);
@@ -132,15 +147,19 @@ test("api/chat reads a Web Request body via req.json() and replies with a Respon
   assert.deepEqual(await webRes.json(), { reply: "ok" });
 });
 
-test("api/chat passes an OpenAI error status and text through", async () => {
+test("api/chat passes an OpenAI error status and text through (Node res and Web Response)", async () => {
   stubOpenAi({ ok: false, status: 429, text: "rate limited" });
   const res = fakeRes();
   await handler({ method: "POST", body: { messages: [{ role: "user", content: "hi" }] } }, res);
   assert.equal(res.statusCode, 429);
   assert.deepEqual(res.body, { error: "rate limited" });
+
+  const webRes = await handler({ method: "POST", json: async () => ({ messages: [] }) });
+  assert.equal(webRes.status, 429);
+  assert.deepEqual(await webRes.json(), { error: "rate limited" });
 });
 
-test("api/chat returns 500 with the error message when fetch throws", async () => {
+test("api/chat returns 500 with the error message when fetch throws (Node res and Web Response)", async () => {
   globalThis.fetch = async () => {
     throw new Error("network down");
   };
@@ -148,13 +167,21 @@ test("api/chat returns 500 with the error message when fetch throws", async () =
   await handler({ method: "POST", body: { messages: [] } }, res);
   assert.equal(res.statusCode, 500);
   assert.deepEqual(res.body, { error: "network down" });
+
+  const webRes = await handler({ method: "POST", json: async () => ({ messages: [] }) });
+  assert.equal(webRes.status, 500);
+  assert.deepEqual(await webRes.json(), { error: "network down" });
 });
 
-test("api/chat returns 500 when messages is not an array", async () => {
+// Records CURRENT behaviour, not a design choice: a non-array messages value hits a
+// TypeError inside the try block and comes back as a 500 with the raw error text.
+// If this is changed to a 400 later, update this test on purpose.
+test("api/chat current behaviour: non-array messages gives a 500 and no OpenAI call", async () => {
   stubOpenAi({ json: { choices: [] } });
   const res = fakeRes();
   await handler({ method: "POST", body: { messages: "not a list" } }, res);
   assert.equal(res.statusCode, 500);
+  assert.match(res.body.error, /filter is not a function/);
   assert.equal(fetchCalls.length, 0);
 });
 

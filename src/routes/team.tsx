@@ -15,7 +15,8 @@ export const Route = createFileRoute("/team")({
       { property: "og:title", content: "Our Team — JumpCalls" },
       {
         property: "og:description",
-        content: "The people building targeted, qualified call generation systems for home service businesses.",
+        content:
+          "The people building targeted, qualified call generation systems for home service businesses.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -91,11 +91,7 @@ function useCountUp(
   return value;
 }
 
-function reveal(
-  inView: boolean,
-  delay: number,
-  skip: boolean,
-): React.CSSProperties {
+function reveal(inView: boolean, delay: number, skip: boolean): React.CSSProperties {
   return {
     opacity: inView || skip ? 1 : 0,
     transform: inView || skip ? "translateY(0)" : "translateY(12px)",
@@ -148,9 +144,7 @@ function Bar({
               : `width 1200ms cubic-bezier(0.22, 1, 0.36, 1) ${barDelay}ms`,
           }}
         >
-          <span className="text-sm font-bold tabular-nums text-white">
-            {count}%
-          </span>
+          <span className="text-sm font-bold tabular-nums text-white">{count}%</span>
         </div>
       </div>
     </div>
@@ -196,10 +190,7 @@ function StatCard({
       >
         {card.numeric !== null ? `${count}%` : card.stat}
       </div>
-      <p
-        className="mt-3 text-sm leading-relaxed"
-        style={{ color: "#4b5f58" }}
-      >
+      <p className="mt-3 text-sm leading-relaxed" style={{ color: "#4b5f58" }}>
         {card.body}
       </p>
     </div>
@@ -232,7 +223,8 @@ export function HowPeopleFind() {
           className="mt-4 max-w-[700px] text-base leading-relaxed"
           style={{ color: "#6b7c76", ...reveal(inView, 180, skip) }}
         >
-          Nearly half of local searches now start with AI. At JumpCalls, we work to guarantee you a spot atop of not only Google Search, but AI and Social Engines as well.
+          Nearly half of local searches now start with AI. At JumpCalls, we work to guarantee you a
+          spot atop of not only Google Search, but AI and Social Engines as well.
         </p>
 
         <div className="mt-12 flex flex-col gap-4">

@@ -207,10 +207,11 @@ export function ChatWidget() {
                   </div>
                 )}
                 <div
-                  className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 leading-relaxed text-sm shadow-sm ${m.role === "user"
-                    ? "rounded-tr-xs bg-primary font-medium text-primary-foreground"
-                    : "rounded-tl-xs border border-border/80 bg-background/90 text-foreground"
-                    }`}
+                  className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 leading-relaxed text-sm shadow-sm ${
+                    m.role === "user"
+                      ? "rounded-tr-xs bg-primary font-medium text-primary-foreground"
+                      : "rounded-tl-xs border border-border/80 bg-background/90 text-foreground"
+                  }`}
                 >
                   {renderMessageContent(m.content)}
                 </div>

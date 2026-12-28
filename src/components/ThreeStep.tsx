@@ -32,7 +32,8 @@ export function ThreeStep() {
           How JumpCalls gets the right customers calling
         </h2>
         <p className="mt-4 text-muted-foreground">
-          A simple path from precise targeting to qualified, answered, revenue-producing phone calls.
+          A simple path from precise targeting to qualified, answered, revenue-producing phone
+          calls.
         </p>
       </div>
 

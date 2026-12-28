@@ -39,8 +39,11 @@ export default async function handler(req: any, res: any) {
 
   const apiKey = process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY;
   if (!apiKey) {
-    if (res?.status) return res.status(500).json({ error: "OPENAI_API_KEY is not configured on server" });
-    return new Response(JSON.stringify({ error: "OPENAI_API_KEY is not configured on server" }), { status: 500 });
+    if (res?.status)
+      return res.status(500).json({ error: "OPENAI_API_KEY is not configured on server" });
+    return new Response(JSON.stringify({ error: "OPENAI_API_KEY is not configured on server" }), {
+      status: 500,
+    });
   }
 
   try {
@@ -91,7 +94,10 @@ export default async function handler(req: any, res: any) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error: any) {
-    if (res?.status) return res.status(500).json({ error: error.message || "Internal server error" });
-    return new Response(JSON.stringify({ error: error.message || "Internal server error" }), { status: 500 });
+    if (res?.status)
+      return res.status(500).json({ error: error.message || "Internal server error" });
+    return new Response(JSON.stringify({ error: error.message || "Internal server error" }), {
+      status: 500,
+    });
   }
 }

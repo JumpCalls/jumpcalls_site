@@ -50,7 +50,11 @@ function chatDevApiPlugin(): Plugin {
             try {
               const { messages } = JSON.parse(body || "{}");
               const env = loadEnv("development", process.cwd(), "");
-              const apiKey = env["VITE_OPENAI_API_KEY"] || env["OPENAI_API_KEY"] || process.env["VITE_OPENAI_API_KEY"] || process.env["OPENAI_API_KEY"];
+              const apiKey =
+                env["VITE_OPENAI_API_KEY"] ||
+                env["OPENAI_API_KEY"] ||
+                process.env["VITE_OPENAI_API_KEY"] ||
+                process.env["OPENAI_API_KEY"];
 
               if (!apiKey) {
                 res.statusCode = 400;

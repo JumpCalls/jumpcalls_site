@@ -41,9 +41,16 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.jumpcalls.com/" },
       { property: "og:image", content: "https://www.jumpcalls.com/og-image.png" },
-      { name: "twitter:title", content: "Get More Qualified Calls From The Customers You Want | JumpCalls" },
+      {
+        name: "twitter:title",
+        content: "Get More Qualified Calls From The Customers You Want | JumpCalls",
+      },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:description", content: "Get targeted, qualified calls from the customers, service areas, and job types you want." },
+      {
+        name: "twitter:description",
+        content:
+          "Get targeted, qualified calls from the customers, service areas, and job types you want.",
+      },
       { name: "twitter:image", content: "https://www.jumpcalls.com/og-image.png" },
     ],
     links: [{ rel: "canonical", href: "https://www.jumpcalls.com/" }],
@@ -59,11 +66,7 @@ export const Route = createFileRoute("/")({
           description:
             "Targeted call generation for local businesses: attract qualified callers from the right service areas, job types, and customer profiles through search, paid media, conversion pages, tracking, and AI receptionists.",
           areaServed: { "@type": "Country", name: "United States" },
-          serviceType: [
-            "Local SEO",
-            "Pay-Per-Call Marketing",
-            "AI Phone Automation",
-          ],
+          serviceType: ["Local SEO", "Pay-Per-Call Marketing", "AI Phone Automation"],
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "Qualified call generation services",
@@ -236,7 +239,10 @@ const alaCarte = [
   { item: "AI Webchat Bot", price: "$247/mo" },
   { item: "AI Appointment Setter", price: "$397/mo" },
   { item: "AI Video Organic Pack (4 videos/mo)", price: "$197/mo" },
-  { item: "Professional Video Shoot (in-person videographer)", price: "$497/shoot, quarterly recommended" },
+  {
+    item: "Professional Video Shoot (in-person videographer)",
+    price: "$497/shoot, quarterly recommended",
+  },
   {
     item: "Video Sales Letter",
     price: "$349 one-time",
@@ -264,7 +270,8 @@ function Index() {
               Get The People You Want <span className="text-primary">Calling You</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg font-bold text-ink-foreground md:text-xl">
-              Targeted, qualified calls from the customers, service areas, and job types you want most.
+              Targeted, qualified calls from the customers, service areas, and job types you want
+              most.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button variant="hero" size="xl" asChild>
@@ -345,9 +352,9 @@ function Index() {
               Get The Phone <span className="text-primary">Jumpin'</span>
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg">
-              Qualified calls from the customers, service areas, and job types you choose—driven directly to your phone. At JumpCalls we
-              deliver in-depth market research reports to better understand your audience,
-              customers, and growth.
+              Qualified calls from the customers, service areas, and job types you choose—driven
+              directly to your phone. At JumpCalls we deliver in-depth market research reports to
+              better understand your audience, customers, and growth.
             </p>
             <a
               href="https://calendly.com/jumpcalls/60min"
@@ -402,7 +409,9 @@ function Index() {
       <section id="pricing" className="border-t border-border bg-muted/50">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary">Pricing</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-primary">
+              Pricing
+            </span>
             <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">
               Affordable Pricing Designed To Help{" "}
               <span className="text-primary">Small Business</span>
@@ -562,9 +571,9 @@ function Index() {
             Ready to get more of the right people calling?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-ink-muted">
-            Tell us the customers, locations, and jobs you want. We’ll build the website, ads, AI answering,
-            and follow-up that attract and convert those qualified callers—or audit your current system and
-            show you where the best opportunities are being lost.
+            Tell us the customers, locations, and jobs you want. We’ll build the website, ads, AI
+            answering, and follow-up that attract and convert those qualified callers—or audit your
+            current system and show you where the best opportunities are being lost.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button variant="hero" size="xl" asChild>

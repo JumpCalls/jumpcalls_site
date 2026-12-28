@@ -88,9 +88,13 @@ export async function sendChatMessage({
   let apiKey: string | undefined;
   try {
     if (typeof import.meta !== "undefined" && import.meta.env) {
-      apiKey = (import.meta.env["VITE_OPENAI_API_KEY"] as string) || (import.meta.env["OPENAI_API_KEY"] as string);
+      apiKey =
+        (import.meta.env["VITE_OPENAI_API_KEY"] as string) ||
+        (import.meta.env["OPENAI_API_KEY"] as string);
     }
-  } catch { }
+  } catch {
+    // import.meta.env not available in this runtime: no browser key.
+  }
 
   const conversation = data.messages
     .filter((m) => m.role === "user" || m.role === "assistant")
@@ -129,7 +133,12 @@ export async function sendChatMessage({
   }
 
   // 4. Intelligent knowledge-grounded fallback with sales persuasion
-  if (userText.includes("price") || userText.includes("cost") || userText.includes("pricing") || userText.includes("plan")) {
+  if (
+    userText.includes("price") ||
+    userText.includes("cost") ||
+    userText.includes("pricing") ||
+    userText.includes("plan")
+  ) {
     return {
       reply:
         "JumpCalls offers 3 transparent monthly plans: Starter ($297/mo with review management and GBP optimization), Discovery ($497/mo and our most popular option, adding Local SEO, automated GBP posting, reviews, and AI Visibility across AI SEO, GEO, and AEO), and Pro ($897/mo adding call tracking, ad management, nurture automation, Advanced SEO, AI Employees, and AI Webchat). Which plan fits your current stage?",
@@ -137,7 +146,12 @@ export async function sendChatMessage({
     };
   }
 
-  if (userText.includes("ai") || userText.includes("receptionist") || userText.includes("phone") || userText.includes("voice")) {
+  if (
+    userText.includes("ai") ||
+    userText.includes("receptionist") ||
+    userText.includes("phone") ||
+    userText.includes("voice")
+  ) {
     return {
       reply:
         "The Pro plan is $897/mo and adds AI Employees, AI Webchat, Advanced SEO, call tracking, ad management, and full nurture automation on top of Discovery. It is built to qualify, engage, and nurture opportunities around the clock. Want to explore it for your business? Book a time at https://calendly.com/jumpcalls/60min!",

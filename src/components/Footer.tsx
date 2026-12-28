@@ -44,7 +44,8 @@ export function Footer() {
             <FooterWordmark />
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Targeted call generation for home service businesses: attract qualified callers from
-              the customers, service areas, and job types you want. Done for you at one flat monthly price.
+              the customers, service areas, and job types you want. Done for you at one flat monthly
+              price.
             </p>
           </div>
 
@@ -118,16 +119,40 @@ export function Footer() {
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
               <li>
-                <Link to="/services/$slug" params={{ slug: "google-meta-ads" }} className="transition-colors hover:text-foreground">Ad Campaigns</Link>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: "google-meta-ads" }}
+                  className="transition-colors hover:text-foreground"
+                >
+                  Ad Campaigns
+                </Link>
               </li>
               <li>
-                <Link to="/services/$slug" params={{ slug: "web-landing-pages" }} className="transition-colors hover:text-foreground">Landing Pages</Link>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: "web-landing-pages" }}
+                  className="transition-colors hover:text-foreground"
+                >
+                  Landing Pages
+                </Link>
               </li>
               <li>
-                <Link to="/services/$slug" params={{ slug: "call-tracking-analytics" }} className="transition-colors hover:text-foreground">Call Tracking</Link>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: "call-tracking-analytics" }}
+                  className="transition-colors hover:text-foreground"
+                >
+                  Call Tracking
+                </Link>
               </li>
               <li>
-                <Link to="/services/$slug" params={{ slug: "ai-automation" }} className="transition-colors hover:text-foreground">CRM &amp; Automation</Link>
+                <Link
+                  to="/services/$slug"
+                  params={{ slug: "ai-automation" }}
+                  className="transition-colors hover:text-foreground"
+                >
+                  CRM &amp; Automation
+                </Link>
               </li>
             </ul>
           </div>

@@ -31,9 +31,9 @@ export function Solutions() {
           </h2>
 
           <p className="mt-4 text-muted-foreground">
-            We combine local traffic drivers with instantaneous AI receptionists, so every
-            qualified caller gets answered immediately — and every call gets tracked back to the
-            campaign that created it.
+            We combine local traffic drivers with instantaneous AI receptionists, so every qualified
+            caller gets answered immediately — and every call gets tracked back to the campaign that
+            created it.
           </p>
         </div>
 

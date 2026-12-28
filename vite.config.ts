@@ -50,7 +50,11 @@ function chatDevApiPlugin(): Plugin {
             try {
               const { messages } = JSON.parse(body || "{}");
               const env = loadEnv("development", process.cwd(), "");
-              const apiKey = env["VITE_OPENAI_API_KEY"] || env["OPENAI_API_KEY"] || process.env["VITE_OPENAI_API_KEY"] || process.env["OPENAI_API_KEY"];
+              const apiKey =
+                env["VITE_OPENAI_API_KEY"] ||
+                env["OPENAI_API_KEY"] ||
+                process.env["VITE_OPENAI_API_KEY"] ||
+                process.env["OPENAI_API_KEY"];
 
               if (!apiKey) {
                 res.statusCode = 400;
@@ -60,9 +64,12 @@ function chatDevApiPlugin(): Plugin {
               }
 
               const conversation = (messages || [])
-                .filter((m: any) => m.role === "user" || m.role === "assistant")
+                .filter(
+                  (m: { role?: unknown; content?: unknown }) =>
+                    m.role === "user" || m.role === "assistant",
+                )
                 .slice(-8)
-                .map((m: any) => ({
+                .map((m: { role?: unknown; content?: unknown }) => ({
                   role: m.role,
                   content: String(m.content).slice(0, 1000),
                 }));
@@ -96,11 +103,11 @@ function chatDevApiPlugin(): Plugin {
               res.statusCode = 200;
               res.setHeader("Content-Type", "application/json");
               res.end(JSON.stringify({ reply, isMock: false }));
-            } catch (err: any) {
+            } catch (err) {
               console.error("[Vite Dev Chat API] Internal error:", err);
               res.statusCode = 500;
               res.setHeader("Content-Type", "application/json");
-              res.end(JSON.stringify({ error: err.message }));
+              res.end(JSON.stringify({ error: (err as { message?: string }).message }));
             }
           });
           return;

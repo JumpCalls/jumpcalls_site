@@ -31,13 +31,34 @@ Consultative Sales Rules:
 5. Keep Responses Concise & Punchy: 2 to 4 sentences maximum. High energy, professional, friendly, and persuasive.
 6. Strictly refuse questions completely unrelated to JumpCalls, local marketing, contractor business growth, or sales calls.`;
 
-export default async function handler(req: any, res: any) {
+// Minimal shapes for the two runtimes this handler supports: a Node-style
+// (req, res) call with res.status().json(), or a Web Request with no res.
+interface IncomingChatMessage {
+  role?: unknown;
+  content?: unknown;
+}
+
+interface ChatRequest {
+  method?: string;
+  body?: unknown;
+  json?: () => Promise<unknown>;
+}
+
+interface ChatResponse {
+  status?: (code: number) => { json: (body: unknown) => unknown };
+}
+
+interface OpenAiChatCompletion {
+  choices?: { message?: { content?: string } }[];
+}
+
+export default async function handler(req: ChatRequest, res?: ChatResponse) {
   if (req.method !== "POST") {
     if (res?.status) return res.status(405).json({ error: "Method not allowed" });
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405 });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY;
+  const apiKey = process.env["OPENAI_API_KEY"] || process.env["VITE_OPENAI_API_KEY"];
   if (!apiKey) {
     if (res?.status)
       return res.status(500).json({ error: "OPENAI_API_KEY is not configured on server" });
@@ -47,20 +68,22 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    let body = req.body;
+    let body: unknown = req.body;
     if (typeof body === "string") {
       try {
         body = JSON.parse(body);
-      } catch {}
+      } catch {
+        // Not JSON: keep the raw string body.
+      }
     } else if (!body && typeof req.json === "function") {
       body = await req.json();
     }
 
-    const { messages } = body || {};
-    const conversation = (messages || [])
-      .filter((m: any) => m.role === "user" || m.role === "assistant")
+    const { messages } = (body || {}) as { messages?: unknown };
+    const conversation = ((messages || []) as IncomingChatMessage[])
+      .filter((m) => m.role === "user" || m.role === "assistant")
       .slice(-8)
-      .map((m: any) => ({
+      .map((m) => ({
         role: m.role,
         content: String(m.content).slice(0, 1000),
       }));
@@ -85,7 +108,7 @@ export default async function handler(req: any, res: any) {
       return new Response(JSON.stringify({ error: err }), { status: response.status });
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as OpenAiChatCompletion;
     const reply = data.choices?.[0]?.message?.content?.trim() || "";
 
     if (res?.status) return res.status(200).json({ reply });
@@ -93,10 +116,10 @@ export default async function handler(req: any, res: any) {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-  } catch (error: any) {
-    if (res?.status)
-      return res.status(500).json({ error: error.message || "Internal server error" });
-    return new Response(JSON.stringify({ error: error.message || "Internal server error" }), {
+  } catch (error) {
+    const message = (error as { message?: string }).message;
+    if (res?.status) return res.status(500).json({ error: message || "Internal server error" });
+    return new Response(JSON.stringify({ error: message || "Internal server error" }), {
       status: 500,
     });
   }

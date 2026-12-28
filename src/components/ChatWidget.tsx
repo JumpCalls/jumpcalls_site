@@ -88,7 +88,7 @@ export function ChatWidget() {
           content: result.reply,
         },
       ]);
-    } catch (err: any) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {

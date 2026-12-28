@@ -64,9 +64,12 @@ function chatDevApiPlugin(): Plugin {
               }
 
               const conversation = (messages || [])
-                .filter((m: any) => m.role === "user" || m.role === "assistant")
+                .filter(
+                  (m: { role?: unknown; content?: unknown }) =>
+                    m.role === "user" || m.role === "assistant",
+                )
                 .slice(-8)
-                .map((m: any) => ({
+                .map((m: { role?: unknown; content?: unknown }) => ({
                   role: m.role,
                   content: String(m.content).slice(0, 1000),
                 }));
@@ -100,11 +103,11 @@ function chatDevApiPlugin(): Plugin {
               res.statusCode = 200;
               res.setHeader("Content-Type", "application/json");
               res.end(JSON.stringify({ reply, isMock: false }));
-            } catch (err: any) {
+            } catch (err) {
               console.error("[Vite Dev Chat API] Internal error:", err);
               res.statusCode = 500;
               res.setHeader("Content-Type", "application/json");
-              res.end(JSON.stringify({ error: err.message }));
+              res.end(JSON.stringify({ error: (err as { message?: string }).message }));
             }
           });
           return;

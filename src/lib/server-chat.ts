@@ -92,7 +92,9 @@ export async function sendChatMessage({
         (import.meta.env["VITE_OPENAI_API_KEY"] as string) ||
         (import.meta.env["OPENAI_API_KEY"] as string);
     }
-  } catch {}
+  } catch {
+    // import.meta.env not available in this runtime: no browser key.
+  }
 
   const conversation = data.messages
     .filter((m) => m.role === "user" || m.role === "assistant")
